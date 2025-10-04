@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Новости</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+}
+body.light-theme { background: #f0f0f0; color: #000; }
+body.light-theme .category        { background: #fff; color: #000; }
+body.light-theme .category.active,
+body.light-theme .category:hover  { background: #0077cc; color: #fff; }
+body.light-theme .news-block      { background: #fff; }
+body.light-theme .news-full       { background: #fff; }
+body.light-theme .news-link       { color: #0077cc; }
+body.dark-theme { background: #1e1e1e; color: #ddd; }
+body.dark-theme .category        { background: #333; color: #ddd; }
+body.dark-theme .category.active,
+body.dark-theme .category:hover  { background: #0077cc; color: #fff; }
+body.dark-theme .news-block      { background: #2b2b2b; }
+body.dark-theme .news-full       { background: #2b2b2b; }
+body.dark-theme .news-link       { color: #66aaff; }
+h1 { text-align: center; margin-bottom: 20px; }
+.theme-toggle{
+    position:absolute; top:20px; right:20px;
+    padding:8px 16px; border:none; border-radius:20px; cursor:pointer;
+    background:#0077cc; color:#fff; font-weight:bold; z-index:1000;
+    transition:background .3s;
+}
+.theme-toggle:hover{ background:#005fa3; }
+.categories{
+    display:flex; overflow-x:auto; gap:10px; padding:10px 0; margin-bottom:20px;
+    scrollbar-width:thin; scrollbar-color:#ccc transparent;
+}
+.categories::-webkit-scrollbar{ height:6px; }
+.categories::-webkit-scrollbar-thumb{ background:#ccc; border-radius:3px; }
+.category{
+    flex:0 0 auto; padding:8px 16px; border-radius:20px;
+    box-shadow:0 1px 4px rgba(0,0,0,.2);
+    cursor:pointer; white-space:nowrap;
+    transition:background .3s, color .3s; 
+}
+.news-container{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:20px;
+}
+.news-block{
+    position:relative; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.08);
+    overflow:visible; cursor:pointer; transition:transform .15s ease;
+}
+.news-block:hover{
+    z-index:50; border-radius:10px 10px 0 0; box-shadow:0 0 0 rgba(0,0,0,.08);
+}
+.card-front{ padding:15px 20px; position:relative; z-index:3; border-radius:10px; }
+.news-title{ font-size:18px; font-weight:700; margin-bottom:8px; }
+.news-time{ font-size:12px; opacity:.7; }
+.auth-btn{
+    display:inline-block; margin-right:10px; padding:6px 12px; border-radius:20px;
+    background:#0077cc; color:#fff; text-decoration:none; font-weight:bold; transition:background .3s;
+}
+.auth-btn:hover{ background:#005fa3; }
+.news-full{
+    position:absolute; top:100%; left:0; width:100%;
+    border-radius:0 0 10px 10px; box-shadow:0 8px 24px rgba(0,0,0,.12);
+    padding:15px 20px; transform:translateY(-20px); opacity:0; pointer-events:none;
+    transition:transform .25s ease, opacity .25s ease; z-index:1;
+}
+.news-block:hover .news-full{ transform:translateY(0); opacity:1; pointer-events:auto; }
+.news-link{ display:inline-block; margin-top:8px; text-decoration:none; font-weight:700; }
+.news-link:hover{ text-decoration:underline; }
+.user-info{ position:relative; bottom:-7px; }
+.bookmark-row{ margin-top:10px; }
+.bookmark-add{
+    background:#ffcc00; border:none; border-radius:20px; padding:6px 12px;
+    font-weight:700; cursor:pointer; transition:background .3s;
+}
+.bookmark-add:hover{ background:#e6b800; }
+.bookmark-remove{
+    background:#ff4444; color:#fff; border:none; border-radius:20px; padding:6px 12px;
+    font-weight:700; cursor:pointer; transition:background .3s;
+}
+.bookmark-remove:hover{ background:#cc0000; }
+</style>
+</head>
+<body class="light-theme">
+<header style="position:relative;height:60px;display:flex;justify-content:center;align-items:center;">
+    <h1 style="margin:0;">Новости</h1>
+    <div style="position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;gap:8px;">
+        {% if not session.get('user') %}
+            <a href="{{ url_for('login') }}" class="auth-btn">Войти</a>
+            <a href="{{ url_for('register') }}" class="auth-btn">Регистрация</a>
+        {% else %}
+            <span class="user-info">Привет, {{ session.get('user') }}!</span>
+            <a href="{{ url_for('logout') }}" class="auth-btn">Выйти</a>
+        {% endif %}
+    </div>
+</header>
+<button class="theme-toggle">🌙 Тёмная тема</button>
+<div class="categories" id="tabs">
+    <div class="category active">Все новости</div>
+    <div class="category" data-tab="bookmarks">Мои закладки</div>
+    {% for genre in genres %}
+        {% if genre and genre in all_genres %}
+            <div class="category">{{ genre.capitalize().replace(".", "") }}</div>
+        {% endif %}
+    {% endfor %}
+</div>
+<div class="news-container" id="feed">
+    {% for item in news %}
+        {% if item["text"] and item['genre'] in all_genres %}
+        <div class="news-block">
+            <div class="card-front">
+                <div class="news-title">{{ item["title"] }}</div>
+                <div class="news-genre">{{ item["genre"].capitalize() if item["genre"] else "Другое" }}</div>
+                <div class="news-time">{{ item["time"] | format_time }}</div>
+                <div class="bookmark-row">
+                {% if item['id'] in bookmarked_ids %}
+                    <form method="post" action="{{ url_for('bookmark_remove', news_id=item['id']) }}">
+                        <button type="submit" class="bookmark-remove">★ Удалить</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ url_for('bookmark_add', news_id=item['id']) }}">
+                        <button type="submit" class="bookmark-add">☆ В закладки</button>
+                    </form>
+                {% endif %}
+                </div>
+            </div>
+            <div class="news-full">
+                <p>{{ item["text"] }}</p>
+                <a class="news-link" href="{{ item["link"] }}" target="_blank" rel="noopener">Читать новость</a>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+<script>
+const categories  = document.querySelectorAll('.category');
+const newsBlocks  = document.querySelectorAll('.news-block');
+const toggleBtn   = document.querySelector('.theme-toggle');
+const body        = document.body;
+categories.forEach(cat => {
+  cat.addEventListener('click', () => {
+    categories.forEach(c => c.classList.remove('active'));
+    cat.classList.add('active');
+    const tab = (cat.dataset.tab || '').toLowerCase();
+    const genreName = cat.textContent.trim().toLowerCase();
+    newsBlocks.forEach(block => {
+      const gEl = block.querySelector('.news-genre');
+      let blockGenre = gEl ? gEl.textContent.replace(/\s+/g,'').toLowerCase() : '';
+      if (!blockGenre) blockGenre = 'другое';
+      if (genreName === 'все новости' && !tab) {
+        block.style.display = 'block';
+        return;
+      }
+      if (tab === 'bookmarks') {
+        const isBookmarked = block.querySelector('form[action*="bookmark_remove"]') !== null;
+        block.style.display = isBookmarked ? 'block' : 'none';
+        return;
+      }
+      block.style.display = (genreName === blockGenre) ? 'block' : 'none';
+    });
+  });
+});
+toggleBtn.addEventListener('click', () => {
+  if (body.classList.contains('light-theme')) {
+    body.classList.replace('light-theme', 'dark-theme');
+    toggleBtn.textContent = '☀️ Светлая тема';
+  } else {
+    body.classList.replace('dark-theme', 'light-theme');
+    toggleBtn.textContent = '🌙 Тёмная тема';
+  }
+});
+</script>
+</body>
+</html>

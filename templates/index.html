@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+
+    
+<meta charset="UTF-8">
+<meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="{{ image_url }}">
+  <meta property="og:url" content="{{ url }}">
+  <meta property="og:type" content="article">
+<title>Новости</title>
+
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Светлая тема */
+body.light-theme {
+    background: #f0f0f0;
+    color: #000;
+}
+
+body.light-theme .category {
+    background: #fff;
+    color: #000;
+}
+body.light-theme .category.active,
+body.light-theme .category:hover {
+    background: #0077cc;
+    color: #fff;
+}
+body.light-theme .news-block {
+    background: #fff;
+}
+body.light-theme .news-full {
+    background: #fff;
+}
+body.light-theme .news-link {
+    color: #0077cc;
+}
+
+/* Тёмная тема */
+body.dark-theme {
+    background: #1e1e1e;
+    color: #ddd;
+}
+
+body.dark-theme .category {
+    background: #333;
+    color: #ddd;
+}
+body.dark-theme .category.active,
+body.dark-theme .category:hover {
+    background: #0077cc;
+    color: #fff;
+}
+body.dark-theme .news-block {
+    background: #2b2b2b;
+}
+body.dark-theme .news-full {
+    background: #2b2b2b;
+}
+body.dark-theme .news-link {
+    color: #66aaff;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #0077cc;
+    color: #fff;
+    font-weight: bold;
+    z-index: 1000; /* чтобы кнопка была поверх всего */
+    transition: background 0.3s;
+}
+.theme-toggle:hover {
+    background: #005fa3;
+}
+
+/* остальной код категорий и новостей */
+.categories {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding: 10px 0;
+    margin-bottom: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+}
+.categories::-webkit-scrollbar {
+    height: 6px;
+}
+.categories::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 3px;
+}
+
+.category {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border-radius: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.3s, transform 0.2s;
+}
+.category:hover {
+    transform: scale(1.05);
+}
+
+.news-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.news-block {
+    position: relative;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    overflow: visible;
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+.news-block:hover {
+    z-index: 50;
+    border-radius: 10px 10px 0px 0px;
+    box-shadow: 0 0px 0px rgba(0,0,0,0.08);
+    transition: all 0.1s;
+}
+
+.card-front {
+    padding: 15px 20px;
+    position: relative;
+    z-index: 3;
+    border-radius: 10px;
+}
+
+.news-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+.news-time {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.auth-btn {
+    display: inline-block;
+    margin-right: 10px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #0077cc;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+.auth-btn:hover {
+    background: #005fa3;
+}
+
+.news-full {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    padding: 15px 20px;
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .25s ease, opacity .25s ease;
+    z-index: 1;
+}
+.news-block:hover .news-full {
+    transform: translateY(0);
+    opacity: 1;
+    box-shadow: 0 2px 2px rgba(0,0,0,0.12);
+    pointer-events: auto;
+}
+.news-link {
+    display: inline-block;
+    margin-top: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.news-link:hover {
+    text-decoration: underline;
+}
+.user-info{
+    position: relative;
+    bottom: -7px;
+}
+.categories-container {
+    display: flex;
+    justify-content: space-between; /* Левая и правая группы по краям */
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.left-categories, .right-categories {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+}
+
+.left-categories::-webkit-scrollbar,
+.right-categories::-webkit-scrollbar {
+    height: 6px;
+}
+
+.left-categories::-webkit-scrollbar-thumb,
+.right-categories::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 3px;
+}
+
+/* Кнопка закладки на карточке */
+.news-block form button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-size: 27px; /* 1.5× от ~18px заголовка */
+    cursor: pointer;
+    opacity: 0.4;
+    top: 10px;
+    right: 10px;
+    line-height: 1;
+    padding: 0;
+    transition: transform 0.1s, color 0.2s;
+}
+
+.news-block form button:active {
+    transform: scale(0.95);
+}
+
+/* Цвет кнопки для добавления/удаления */
+.news-block form[action*="bookmark_add"] button {
+    color: #FFD700; /* золотой */
+}
+
+.news-block form[action*="bookmark_remove"] button {
+    color: #E74C3C; /* красный */
+}
+
+.share-buttons { display:flex; gap:6px; }
+.share-btn { width:24px; height:24px; cursor:pointer; transition: transform .15s; }
+.share-btn:hover { transform: scale(1.2); }
+.share-icon {
+    width: 24px;   /* ширина */
+    height: 24px;  /* высота */
+    margin-left: 8px; /* отступ слева */
+    cursor: pointer;
+    vertical-align: middle;
+    transition: transform 0.2s;
+}
+</style>
+</head>
+<body class="light-theme">
+
+<header style="position: relative; height: 60px; display: flex; justify-content: center; align-items: center;">
+    <h1 style="margin: 0;">Новости</h1>
+    <div style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px;">
+        {% if not session.get('user') %}
+            <a href="{{ url_for('login') }}" class="auth-btn">Войти</a>
+            <a href="{{ url_for('register') }}" class="auth-btn">Регистрация</a>
+        {% else %}
+            <span class="user-info">Привет, {{ session.get('user') }}!</span>
+            <a href="{{ url_for('logout') }}" class="auth-btn">Выйти</a>
+        {% endif %}
+    </div>
+</header>
+
+<button class="theme-toggle">🌙 Тёмная тема</button>
+
+<div class="categories-container">
+    <div class="left-categories">
+        <div class="category">Мои закладки</div>
+    </div>
+    <div class="right-categories">
+        <div class="category active">Все новости</div>
+        {% for genre in genres %}
+            {% if genre and genre in all_genres %}
+                <div class="category">{{ genre.capitalize().replace(".", "") }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+
+<div class="news-container">
+    {% for item in news %}
+        {% if item["text"]%}
+        {% if item['genre'] in all_genres%}
+        <div class="news-block" data-bookmarked="{{ '1' if item['id'] in bookmarked_ids else '0' }}">
+            <div class="card-front">
+                <div class="news-title">{{ item["title"] }}</div>
+                <div class="info-row" style="display:flex; align-items:center; justify-content: space-between;">
+                <div class="news-genre">{{ item["genre"].capitalize() if item["genre"] else "Другое" }}</div>
+                <div class="news-time">{{ item["time"] | format_time }}</div>
+                {% if item['id'] in bookmarked_ids %}
+                    <form method="post" action="{{ url_for('bookmark_remove', news_id=item['id']) }}">
+                        <button type="submit" aria-label="Удалить из закладок">★</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ url_for('bookmark_add', news_id=item['id']) }}">
+                        <button type="submit" aria-label="Добавить в закладки">☆</button>
+                    </form>
+                {% endif %}
+                </div>
+            </div>
+            <div class="news-full">
+                <p>{{ item["text"] }}</p>
+                <div style="display:flex; justify-content: space-between; align-items:center;">
+                    <a class="news-link" href="{{ item["link"] }}" target="_blank">Читать новость</a>
+                    <div class="share-buttons">
+                        <a href="https://vk.com/share.php?url={{ request.url_root }}news/{{ item['id'] }}" target="_blank">
+                            <img src="{{ url_for('static', filename='icon/vk.svg') }}" alt="VK" style="width:24px; height:24px;">
+                        </a>
+                        <a href="https://t.me/share/url?url={{ request.url_root }}news/{{ item['id'] }}&text={{ item['title'] }}" target="_blank">
+                            <img src="{{ url_for('static', filename='icon/telegram.svg') }}" alt="Telegram" style="width:24px; height:24px;">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+    {% endfor %}
+</div>
+
+<script>
+const categories = document.querySelectorAll('.category');
+const newsBlocks = document.querySelectorAll('.news-block');
+const toggleBtn = document.querySelector('.theme-toggle');
+const body = document.body;
+
+// фильтрация по категориям
+categories.forEach(cat => {
+    cat.addEventListener('click', () => {
+        categories.forEach(c => c.classList.remove('active'));
+        cat.classList.add('active');
+
+        const genreName = cat.textContent.trim().toLowerCase();
+        newsBlocks.forEach(block => {
+            const blockGenreElem = block.querySelector('.news-genre');
+            let blockGenre = '';
+            if (blockGenreElem) {
+                blockGenre = blockGenreElem.textContent.replace(/\s+/g,'').toLowerCase();
+            }
+            if (blockGenre === '') blockGenre = 'другое';
+
+            const isBookmarked = block.dataset.bookmarked === '1';
+
+                if (genreName === 'все новости') {
+                    block.style.display = 'block';
+                } else if (genreName === 'мои закладки') {
+                    block.style.display = isBookmarked ? 'block' : 'none';
+                } else {
+                block.style.display = (genreName === blockGenre) ? 'block' : 'none';
+    }
+        });
+    });
+});
+
+// переключение темы
+toggleBtn.addEventListener('click', () => {
+    if (body.classList.contains('light-theme')) {
+        body.classList.replace('light-theme', 'dark-theme');
+        toggleBtn.textContent = '☀️ Светлая тема';
+    } else {
+        body.classList.replace('dark-theme', 'light-theme');
+        toggleBtn.textContent = '🌙 Тёмная тема';
+    }
+});
+</script>
+<script>
+    document.querySelectorAll('.share-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const service = btn.dataset.service;
+    const url = encodeURIComponent(window.location.href); // или ссылка на новость
+    const title = encodeURIComponent(btn.closest('.news-block').querySelector('.news-title').textContent);
+
+    let shareUrl = '';
+    if (service === 'vk') shareUrl = `https://vk.com/share.php?url=${url}&title=${title}`;
+    else if (service === 'tg') shareUrl = `https://t.me/share/url?url=${url}&text=${title}`;
+
+    window.open(shareUrl, '_blank', 'width=600,height=400');
+  });
+});
+
+</script>
+</body>
+</html>

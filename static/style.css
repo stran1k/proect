@@ -1,0 +1,260 @@
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Светлая тема */
+body.light-theme {
+    background: #f0f0f0;
+    color: #000;
+}
+
+body.light-theme .category {
+    background: #fff;
+    color: #000;
+}
+body.light-theme .category.active,
+body.light-theme .category:hover {
+    background: #0077cc;
+    color: #fff;
+}
+body.light-theme .news-block {
+    background: #fff;
+}
+body.light-theme .news-full {
+    background: #fff;
+}
+body.light-theme .news-link {
+    color: #0077cc;
+}
+
+/* Тёмная тема */
+body.dark-theme {
+    background: #1e1e1e;
+    color: #ddd;
+}
+
+body.dark-theme .category {
+    background: #333;
+    color: #ddd;
+}
+body.dark-theme .category.active,
+body.dark-theme .category:hover {
+    background: #0077cc;
+    color: #fff;
+}
+body.dark-theme .news-block {
+    background: #2b2b2b;
+}
+body.dark-theme .news-full {
+    background: #2b2b2b;
+}
+body.dark-theme .news-link {
+    color: #66aaff;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.theme-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #0077cc;
+    color: #fff;
+    font-weight: bold;
+    z-index: 1000; /* чтобы кнопка была поверх всего */
+    transition: background 0.3s;
+}
+.theme-toggle:hover {
+    background: #005fa3;
+}
+
+/* остальной код категорий и новостей */
+.categories {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding: 10px 0;
+    margin-bottom: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+}
+.categories::-webkit-scrollbar {
+    height: 6px;
+}
+.categories::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 3px;
+}
+
+.category {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border-radius: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.3s, transform 0.2s;
+}
+.category:hover {
+    transform: scale(1.05);
+}
+
+.news-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.news-block {
+    position: relative;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    overflow: visible;
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+.news-block:hover {
+    z-index: 50;
+    border-radius: 10px 10px 0px 0px;
+    box-shadow: 0 2px 0px rgba(0,0,0,0.08);
+    transition: all 0.1s;
+}
+
+.card-front {
+    padding: 15px 20px;
+    position: relative;
+    z-index: 3;
+    border-radius: 10px;
+}
+
+.news-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+.news-time {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.news-full {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    padding: 15px 20px;
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .25s ease, opacity .25s ease;
+    z-index: 1;
+}
+.news-block:hover .news-full {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+.news-link {
+    display: inline-block;
+    margin-top: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.news-link:hover {
+    text-decoration: underline;
+}
+.auth-container {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+/* Светлая тема */
+body.light-theme .auth-container {
+    background: #fff;
+    color: #000;
+}
+body.light-theme .auth-container input {
+    background: #f9f9f9;
+    border: 1px solid #ccc;
+    color: #000;
+}
+
+/* Тёмная тема */
+body.dark-theme .auth-container {
+    background: #2b2b2b;
+    color: #ddd;
+}
+body.dark-theme .auth-container input {
+    background: #3a3a3a;
+    border: 1px solid #555;
+    color: #fff;
+}
+
+.auth-container h2 {
+    margin-bottom: 20px;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.auth-container input:focus {
+    border-color: #0077cc;
+    box-shadow: 0 0 4px rgba(0, 119, 204, 0.5);
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #0077cc;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.auth-container button:hover {
+    background: #005fa3;
+}
+
+.auth-container a {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 14px;
+    text-decoration: none;
+    color: #0077cc;
+}
+body.dark-theme .auth-container a {
+    color: #66aaff;
+}
+.auth-container a:hover {
+    text-decoration: underline;
+}

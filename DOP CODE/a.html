@@ -1,0 +1,73 @@
+<div id="feed">
+  <!-- Пример одной карточки; в реальном рендере подставляйте свои данные -->
+  <!-- data-url уникальна и будет ключом закладки -->
+  <div class="card" data-url="https://lenta.ru/news/2025/10/02/example/">
+    <a class="title" href="https://lenta.ru/news/2025/10/02/example/" target="_blank">
+      Заголовок новости
+    </a>
+    <button class="bookmark-btn" aria-label="Bookmark">☆</button>
+  </div>
+</div>
+
+<h3>Закладки</h3>
+<div id="bookmarks"></div>
+
+<script>
+const KEY = "news_bookmarks_v1";
+
+function getBookmarks() {
+  try { return JSON.parse(localStorage.getItem(KEY))  []; }
+  catch { return []; }
+}
+function saveBookmarks(list) {
+  localStorage.setItem(KEY, JSON.stringify(list));
+}
+function toggleBookmark(url, title) {
+  const list = getBookmarks();
+  const i = list.findIndex(x => x.url === url);
+  if (i >= 0) {
+    list.splice(i, 1);
+  } else {
+    list.unshift({ url, title, ts: Date.now() });
+  }
+  saveBookmarks(list);
+  renderBookmarks();
+  reflectButtons();
+}
+function reflectButtons() {
+  const saved = new Set(getBookmarks().map(x => x.url));
+  document.querySelectorAll('.card').forEach(card => {
+    const url = card.dataset.url;
+    const btn = card.querySelector('.bookmark-btn');
+    if (!btn) return;
+    if (saved.has(url)) {
+      btn.textContent = "★";  // заполненная звезда
+      btn.title = "Убрать из закладок";
+    } else {
+      btn.textContent = "☆";
+      btn.title = "Добавить в закладки";
+    }
+  });
+}
+function renderBookmarks() {
+  const list = getBookmarks();
+  const box = document.getElementById('bookmarks');
+  if (!list.length) { box.innerHTML = "<i>Пусто</i>"; return; }
+  box.innerHTML = list.map(x =>
+    `<div><a href="${x.url}" target="_blank" rel="noopener">${x.title  x.url}</a></div>`
+  ).join("");
+}
+
+// навешиваем поведение на кнопки в ленте
+document.getElementById('feed').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('bookmark-btn')) return;
+  const card = e.target.closest('.card');
+  const url  = card.dataset.url;
+  const title = (card.querySelector('.title')?.textContent || url).trim();
+  toggleBookmark(url, title);
+});
+
+// первичный рендер
+renderBookmarks();
+reflectButtons();
+</script>
